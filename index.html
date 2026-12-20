@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAT847 – Variétés différentiables et groupes de Lie</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css?v=4">
+<script>
+  // MathJax : packages standards (amsmath, amssymb et mathtools), aucune macro imposée.
+  // Chaque étudiant définit les siennes (page « Mes macros »), ajoutées après la connexion.
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true,
+      packages: { '[+]': ['mathtools'] }
+    },
+    loader: { load: ['[tex]/mathtools'] },
+    chtml: { scale: 1.0 },
+    startup: { typeset: false }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="wrapper" id="wrapper">
+  <header>
+    <div class="identite">
+      <h1><a href="#accueil">MAT847</a></h1>
+      <p class="position"><span>Variétés différentiables et groupes de Lie</span> <span>Hiver 2027</span> <span>Université de Sherbrooke</span></p>
+    </div>
+    <nav id="menu">
+      <a href="#accueil" data-vue="accueil">Accueil</a>
+      <a href="#questions" data-vue="questions">Questions</a>
+      <a href="#macros" data-vue="macros">Mes macros</a>
+    </nav>
+    <div class="usager" id="usager">
+      <span id="usager-nom"></span>
+      <button type="button" class="lien" id="deconnexion" hidden>Se déconnecter</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <p class="chargement">Chargement…</p>
+  </main>
+
+  <footer class="pied">
+    Les solutions remises sur cette page sont lues par l'enseignant, avec l'aide de Claude (Anthropic), pour produire les rétroactions.
+  </footer>
+</div>
+</body>
+</html>
