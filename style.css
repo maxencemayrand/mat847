@@ -17,6 +17,7 @@
   --s-attente: #b7791f;
   --s-complete: #2f7d4a;
   --s-redaction: #2b6cb0;
+  --s-retravailler: #2b6cb0;
   --s-erreur: #c0392b;
   --s-incomplete: #8e5bb5;
 }
@@ -148,6 +149,7 @@ ul.seances li.sans-cours { color: var(--pale); font-style: italic; }
 .pastille.attente { border-color: var(--s-attente); background: #fdf3e1; }
 .pastille.complete { border-color: var(--s-complete); background: var(--s-complete); color: #fff; }
 .pastille.redaction { border-color: var(--s-redaction); background: #e3eefa; }
+.pastille.retravailler { border-color: var(--s-retravailler); background: #e3eefa; }
 .pastille.erreur { border-color: var(--s-erreur); background: #fbe5e2; }
 .pastille.incomplete { border-color: var(--s-incomplete); background: #f1e8f8; }
 .pastille .nouveau {
@@ -182,6 +184,7 @@ ul.seances li.sans-cours { color: var(--pale); font-style: italic; }
 .badge.afaire { background: none; color: var(--pale); border: 1px dashed var(--s-afaire); }
 .badge.complete { background: var(--s-complete); }
 .badge.redaction { background: var(--s-redaction); }
+.badge.retravailler { background: var(--s-retravailler); }
 .badge.erreur { background: var(--s-erreur); }
 .badge.incomplete { background: var(--s-incomplete); }
 .badge.attente { background: var(--s-attente); }

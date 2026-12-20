@@ -114,6 +114,19 @@ const cleBrouillon = (qid) => `mat847-brouillon-${etat.etudiant?.cip}-${qid}`;
 
 const versionsDe = (qid) => etat.remises.filter((r) => r.question_id === qid).sort((a, b) => a.version - b.version);
 
+// Les pastilles (index, légende, en-tête de la question) n'ont que quatre états ;
+// le statut détaillé reste sur le badge de chaque rétroaction.
+const PASTILLES = {
+  afaire: 'À faire',
+  attente: 'En attente de correction',
+  retravailler: 'À retravailler',
+  complete: 'Complète',
+};
+function pastilleDe(qid) {
+  const e = etatDe(qid);
+  return e === 'redaction' || e === 'erreur' || e === 'incomplete' ? 'retravailler' : e;
+}
+
 function etatDe(qid) {
   const v = versionsDe(qid);
   if (!v.length) return 'afaire';
@@ -257,10 +270,8 @@ function afficherAccueil() {
 const LEGENDE = [
   ['afaire', 'var(--s-afaire)', 'transparent'],
   ['attente', 'var(--s-attente)', '#fdf3e1'],
+  ['retravailler', 'var(--s-retravailler)', '#e3eefa'],
   ['complete', 'var(--s-complete)', 'var(--s-complete)'],
-  ['redaction', 'var(--s-redaction)', '#e3eefa'],
-  ['erreur', 'var(--s-erreur)', '#fbe5e2'],
-  ['incomplete', 'var(--s-incomplete)', '#f1e8f8'],
 ];
 
 // Question choisie : celle de l'adresse (#q-N), sinon la première qui n'est pas complète.
@@ -305,9 +316,9 @@ function afficherListe() {
           <div class="devoir-echeance ${passee(d.echeance) ? 'passee' : ''}">avant le ${fmtDate(d.echeance)}</div>
           <div class="pastilles">
             ${qs.map((q) => {
-              const e = etatDe(q.id);
+              const e = pastilleDe(q.id);
               return `<a class="pastille ${e} ${q.id === etat.courante ? 'choisie' : ''}" href="#q-${q.numero}"
-                        title="Question ${q.numero} : ${STATUTS[e]}" aria-label="Question ${q.numero} : ${STATUTS[e]}">
+                        title="Question ${q.numero} : ${PASTILLES[e]}" aria-label="Question ${q.numero} : ${PASTILLES[e]}">
                         ${q.numero}${aNouveau(q.id) ? '<span class="nouveau" title="Nouvelle rétroaction"></span>' : ''}
                       </a>`;
             }).join('')}
@@ -315,7 +326,7 @@ function afficherListe() {
         </div>`;
     }).join('')}
     <div class="legende">
-      ${LEGENDE.map(([k, c, b]) => `<span style="--c:${c};--b:${b}">${STATUTS[k]}</span>`).join('')}
+      ${LEGENDE.map(([k, c, b]) => `<span style="--c:${c};--b:${b}">${PASTILLES[k]}</span>`).join('')}
     </div>`;
 }
 
@@ -324,7 +335,7 @@ function afficherQuestion(q) {
   const carte = document.getElementById('question');
   if (!carte) return;
   const d = devoirDe(q);
-  const e = etatDe(q.id);
+  const e = pastilleDe(q.id);
   const i = etat.questions.indexOf(q);
   const prec = etat.questions[i - 1];
   const suiv = etat.questions[i + 1];
@@ -332,7 +343,7 @@ function afficherQuestion(q) {
   carte.innerHTML = `
     <div class="question-entete">
       <h3><span class="numero">${q.numero}.</span> ${q.titre ? esc(q.titre) : ''}</h3>
-      <span class="badge ${e}">${STATUTS[e]}</span>
+      <span class="badge ${e}">${PASTILLES[e]}</span>
     </div>
     <div class="meta-ligne">${q.reference ? `Exercice ${esc(q.reference)} des notes · ` : ''}version 1 avant le ${fmtDate(d.echeance)}${d.echeance_v2 ? ` · version 2 avant le ${fmtDate(d.echeance_v2)}` : ''}</div>
     <div class="enonce rendu">${rendre(q.enonce)}</div>
