@@ -9,7 +9,7 @@ const DOMAINE = 'usherbrooke.ca';
 const adresseDe = (cip) => `${cip}@${DOMAINE}`;
 const cipDe = (adresse) => String(adresse ?? '').split('@')[0];
 
-let MAX_VERSIONS = 2; // remplacé par parametres.max_versions au chargement
+let MAX_VERSIONS = 3; // remplacé par parametres.max_versions au chargement
 const STATUTS = {
   afaire: 'À faire',
   attente: 'En attente de correction',
@@ -24,6 +24,7 @@ const ERREURS = {
   'solution vide': 'La solution est vide.',
   'question introuvable': "Cette question n'est pas (encore) publiée.",
   'version en attente de correction': "Votre version précédente attend encore sa correction. L'échéance étant passée, elle ne peut plus être remplacée.",
+  'question complète': 'Cette question est complète : il ne reste rien à remettre.',
   'nombre maximal de versions atteint': 'Vous avez déjà remis le nombre maximal de versions pour cette question.',
   'macros_check': 'Vos macros sont trop longues (10 000 caractères au plus).',
 };
@@ -137,6 +138,17 @@ function etatDe(qid) {
 function aNouveau(qid) {
   const s = vus();
   return versionsDe(qid).some((r) => etat.retros.has(r.id) && !s.has(r.id));
+}
+
+// La version 2 est demandée si la version 1 est corrigée, n'est pas complète, et si le
+// devoir a une échéance de version 2 ; sans cette échéance, elle est facultative.
+// Elle ne compte pour la note que si la version 1 était sérieuse et remise à temps.
+function version2Demandee(q) {
+  const v = versionsDe(q.id);
+  const r = v.length === 1 ? etat.retros.get(v[0].id) : null;
+  const d = devoirDe(q);
+  return !!(r && r.statut !== 'complete' && r.effort && d.echeance_v2
+    && new Date(v[0].remis_le) <= new Date(d.echeance));
 }
 
 const devoirDe = (q) => etat.devoirs.find((d) => d.id === q.devoir_id);
@@ -253,7 +265,7 @@ function afficherAccueil() {
     ? devoirs.map((d) => `
         <li><span class="term">${esc(d.titre)}</span>
           <span><a href="#q-${d.questions[0]?.numero ?? ''}">${plage(d.questions)}</a>
-            <span class="meta-ligne">Version 1 : ${fmtDate(d.echeance)}${d.echeance_v2 ? ` · version 2 : ${fmtDate(d.echeance_v2)}` : ''}</span></span></li>`).join('')
+            <span class="meta-ligne">Version 1 : ${fmtDate(d.echeance)}${d.echeance_v2 ? ` · version 2 : ${fmtDate(d.echeance_v2)}` : ' · version 2 facultative'}</span></span></li>`).join('')
     : `<li><span class="term">—</span><span class="discret">Les dates des devoirs seront annoncées ici.</span></li>`;
   // Le texte de l'accueil est dans la base (table contenus), réservé aux étudiants connectés.
   const gabarit = etat.contenus?.accueil;
@@ -314,6 +326,7 @@ function afficherListe() {
       return `
         <div class="devoir">
           <div class="devoir-echeance ${passee(d.echeance) ? 'passee' : ''}">avant le ${fmtDate(d.echeance)}</div>
+          ${qs.some(version2Demandee) ? `<div class="devoir-echeance ${passee(d.echeance_v2) ? 'passee' : ''}">version 2 avant le ${fmtDate(d.echeance_v2)}</div>` : ''}
           <div class="pastilles">
             ${qs.map((q) => {
               const e = pastilleDe(q.id);
@@ -345,7 +358,7 @@ function afficherQuestion(q) {
       <h3><span class="numero">${q.numero}.</span> ${q.titre ? esc(q.titre) : ''}</h3>
       <span class="badge ${e}">${PASTILLES[e]}</span>
     </div>
-    <div class="meta-ligne">${q.reference ? `Exercice ${esc(q.reference)} des notes · ` : ''}version 1 avant le ${fmtDate(d.echeance)}${d.echeance_v2 ? ` · version 2 avant le ${fmtDate(d.echeance_v2)}` : ''}</div>
+    <div class="meta-ligne">${q.reference ? `Exercice ${esc(q.reference)} des notes · ` : ''}version 1 avant le ${fmtDate(d.echeance)}${d.echeance_v2 ? ` · version 2, si la première n'est pas complète, avant le ${fmtDate(d.echeance_v2)}` : ' · version 2 facultative'}</div>
     <div class="enonce rendu">${rendre(q.enonce)}</div>
     <div class="travail" id="travail-${q.id}"></div>
     <div class="navigation">
@@ -362,7 +375,9 @@ function afficherTravail(q) {
   const versions = versionsDe(q.id);
   const derniere = versions[versions.length - 1];
   const retroDerniere = derniere ? etat.retros.get(derniere.id) : null;
-  const echue = passee(d.echeance);
+  // Échéance de la dernière version remise (de la première, s'il n'y en a pas encore).
+  const echeance = !derniere || derniere.version === 1 ? d.echeance : derniere.version === 2 ? d.echeance_v2 : null;
+  const echue = !echeance || passee(echeance);
 
   // Ce que l'étudiant peut faire maintenant.
   let mode;          // 'nouvelle', 'remplacer' ou null
@@ -383,9 +398,17 @@ function afficherTravail(q) {
     explication = MAX_VERSIONS === 1
       ? 'Une seule version est permise par question.'
       : `Vous avez remis les ${MAX_VERSIONS} versions permises pour cette question.`;
+  } else if (retroDerniere.statut === 'complete') {
+    mode = null;
+    explication = 'Cette question est complète : il ne reste rien à remettre.';
+  } else if (version2Demandee(q)) {
+    mode = 'nouvelle';
+    explication = passee(d.echeance_v2)
+      ? "L'échéance de la version 2 est passée : elle ne compte plus pour la note, mais vous recevrez quand même une rétroaction."
+      : `Une version 2 est demandée, avant le ${fmtDate(d.echeance_v2)}. Tenez compte de la rétroaction. Comme pour la version 1, c'est l'effort qui compte pour la note, pas l'exactitude.`;
   } else {
     mode = 'nouvelle';
-    explication = `Vous pouvez remettre une version corrigée en tenant compte de la rétroaction (version ${derniere.version + 1} sur ${MAX_VERSIONS}${d.echeance_v2 ? `, avant le ${fmtDate(d.echeance_v2)}` : ''}).`;
+    explication = `Vous pouvez remettre une version ${derniere.version + 1}. Elle est facultative et ne compte pas pour la note${derniere.version + 1 === MAX_VERSIONS ? " ; c'est la dernière version permise" : ''}.`;
   }
 
   const travail = document.getElementById(`travail-${q.id}`);
@@ -403,7 +426,7 @@ function afficherTravail(q) {
             <div class="retro">
               <div class="retro-titre">Rétroaction <span class="badge ${rt.statut}">${STATUTS[rt.statut]}</span></div>
               <div class="rendu">${rendre(rt.contenu)}</div>
-              ${rt.effort ? '' : `<p class="avertissement">Cette version ne satisfait pas le critère d'effort : elle ne compte pas pour la note des devoirs.</p>`}
+              ${rt.effort || r.version > 2 ? '' : `<p class="avertissement">Cette version ne satisfait pas le critère d'effort : elle ne compte pas pour la note des devoirs.</p>`}
             </div>` : `
             <div class="retro"><span class="badge attente">En attente de correction</span></div>`}
         </div>`;
