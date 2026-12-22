@@ -442,8 +442,8 @@ function afficherTravail(q) {
           <p>Formules dans le texte : <code>$f \\circ \\varphi^{-1}$</code>. Formules centrées : <code>\\[ ... \\]</code>.
           Ligne vide : nouveau paragraphe. Mise en forme : <code>\\emph{...}</code>, <code>\\textbf{...}</code>.
           Listes : <code>\\begin{enumerate} \\item ... \\end{enumerate}</code>. Démonstration : <code>\\begin{proof} ... \\end{proof}</code>.</p>
-          <p>Les commandes d'amsmath, d'amssymb et de mathtools sont disponibles.
-          Vous pouvez définir vos propres macros à la page <a href="#macros">Mes macros</a>.</p>
+          <p>Les packages <code>amsmath</code>, <code>amssymb</code> et <code>mathtools</code> sont chargés.
+          La page <a href="#macros">Mes macros</a> donne la liste complète, et permet de définir vos propres commandes.</p>
           <p>Votre texte est enregistré automatiquement dans ce navigateur pendant que vous écrivez : vous pouvez revenir le compléter plus tard avant de le soumettre.</p>
         </details>
         <div class="apercu-titre">Aperçu</div>
@@ -516,7 +516,7 @@ function afficherTravail(q) {
 // Mes macros
 // ---------------------------------------------------------------------------
 
-const EXEMPLE_TEST = 'Soit $M$ une variété et $p \\in M$. Alors, $T_pM \\cong \\R^m$.';
+const EXEMPLE_TEST = 'Soit $M$ une variété et $p \\in M$. Alors, $T_pM \\cong \\mathbb{R}^m$.';
 
 function afficherMacros() {
   const macros = etat.etudiant.macros ?? '';
@@ -525,15 +525,20 @@ function afficherMacros() {
       <h2>Mes macros</h2>
       <p>Vous pouvez définir ici vos propres commandes LaTeX. Elles s'appliquent à vos solutions, à l'aperçu et à ce que vous lisez sur la page.
       L'enseignant les reçoit avec vos solutions.</p>
-      <p class="aide">Les commandes d'amsmath, d'amssymb et de mathtools sont disponibles sans rien faire.
-      Les définitions ci-dessous sont des exemples : vous pouvez les modifier, les supprimer ou en ajouter.
-      Les énoncés et les rétroactions n'utilisent aucune macro.</p>
+      <p>Aucune macro n'est définie au départ. Par exemple, <code>\\R</code> n'existe pas : il faut écrire <code>\\mathbb{R}</code>.
+      Pour pouvoir écrire <code>\\R</code>, ajoutez cette ligne à vos définitions :</p>
+      <p><code>\\newcommand{\\R}{\\mathbb{R}}</code></p>
+      <h3>Packages</h3>
+      <p>Les formules sont affichées par MathJax, qui reconnaît une partie de LaTeX seulement.</p>
+      <ul>
+        <li><strong>Chargés :</strong> <code>amsmath</code>, <code>amssymb</code> et <code>mathtools</code>.</li>
+        <li><strong>Chargés automatiquement</strong> dès qu'une de leurs commandes est utilisée : <code>amscd</code> (diagrammes commutatifs, avec l'environnement <code>CD</code>),
+        <code>braket</code>, <code>bussproofs</code>, <code>cancel</code>, <code>color</code>, <code>extpfeil</code> et <code>mhchem</code>.</li>
+        <li><strong>Non disponibles :</strong> tous les autres, dont <code>tikz</code> et <code>tikz-cd</code>. Les lignes <code>\\usepackage</code> sont ignorées.</li>
+      </ul>
       <label for="macros">Mes définitions</label>
-      <textarea id="macros" spellcheck="false" placeholder="\\newcommand{\\R}{\\mathbb{R}}
-\\newcommand{\\C}{\\mathbb{C}}
-\\DeclareMathOperator{\\tr}{tr}">${esc(macros)}</textarea>
-      <p class="aide">Commandes reconnues : <code>\\newcommand</code>, <code>\\renewcommand</code>, <code>\\DeclareMathOperator</code>, <code>\\def</code>.
-      Les lignes <code>\\usepackage</code> sont ignorées.</p>
+      <textarea id="macros" spellcheck="false">${esc(macros)}</textarea>
+      <p class="aide">Commandes reconnues : <code>\\newcommand</code>, <code>\\renewcommand</code>, <code>\\DeclareMathOperator</code>, <code>\\DeclarePairedDelimiter</code>, <code>\\def</code>.</p>
       ${etat.macrosErreur ? `<div class="message erreur">Vos macros enregistrées contiennent une erreur : ${esc(etat.macrosErreur)}</div>` : ''}
       <label for="essai">Essai</label>
       <textarea id="essai" class="court" spellcheck="false">${esc(EXEMPLE_TEST)}</textarea>
