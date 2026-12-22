@@ -523,11 +523,12 @@ function afficherMacros() {
   app.innerHTML = `
     <div class="carte page-macros">
       <h2>Mes macros</h2>
-      <p>Vous pouvez définir ici vos propres commandes LaTeX. Elles s'appliquent à vos solutions, à l'aperçu et à ce que vous lisez sur la page.
-      L'enseignant les reçoit avec vos solutions.</p>
-      <p>Aucune macro n'est définie au départ. Par exemple, <code>\\R</code> n'existe pas : il faut écrire <code>\\mathbb{R}</code>.
-      Pour pouvoir écrire <code>\\R</code>, ajoutez cette ligne à vos définitions :</p>
+      <p>Une macro est un raccourci pour une commande LaTeX que vous utilisez souvent.
+      Par exemple, l'ensemble des nombres réels s'écrit <code>\\mathbb{R}</code>, ce qui est long à taper.
+      Avec la définition suivante, il suffit d'écrire <code>\\R</code> :</p>
       <p><code>\\newcommand{\\R}{\\mathbb{R}}</code></p>
+      <p>Vous pouvez définir vos propres macros ci-dessous. C'est facultatif, et aucune n'est définie au départ.
+      Elles s'appliquent à toutes vos solutions, et l'enseignant les reçoit avec celles-ci.</p>
       <h3>Packages</h3>
       <p>Les formules sont affichées par MathJax, qui reconnaît une partie de LaTeX seulement.</p>
       <ul>
