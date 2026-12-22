@@ -41,9 +41,12 @@ p { margin: 0 0 1rem; }
 
 /* ---------- Mise en page ---------- */
 
-.wrapper { max-width: 760px; margin: 0 auto; min-height: calc(100vh - 100px); display: flex; flex-direction: column; }
-.wrapper.large { max-width: 1120px; }
-main { flex: 1; }
+/* L'en-tête garde la même largeur partout, pour que rien ne bouge d'une section à l'autre ;
+   seul le contenu est plus étroit hors de la page « Questions ». */
+html { scrollbar-gutter: stable; }
+.wrapper { max-width: 1120px; margin: 0 auto; min-height: calc(100vh - 100px); display: flex; flex-direction: column; }
+main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; }
+.wrapper.large main { max-width: none; }
 
 /* En-tête : le sigle en grand, le titre du cours, puis le menu. */
 header { text-align: center; margin-bottom: 40px; position: relative; }
