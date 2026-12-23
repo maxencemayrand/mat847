@@ -446,6 +446,7 @@ function afficherTravail(q) {
           La page <a href="#macros">Mes macros</a> donne la liste complète, et permet de définir vos propres commandes.</p>
           <p>Votre texte est enregistré automatiquement dans ce navigateur pendant que vous écrivez : vous pouvez revenir le compléter plus tard avant de le soumettre.</p>
         </details>
+        <p class="aide">N'écrivez pas votre nom dans votre solution : elle est transmise à Claude sans votre identité.</p>
         <div class="apercu-titre">Aperçu</div>
         <div class="apercu rendu" id="apercu"><span class="vide">L'aperçu apparaît ici.</span></div>
         <div class="actions">
